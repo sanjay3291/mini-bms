@@ -1,0 +1,6 @@
+[submodule "external/cmsis_device_f4"]
+	path = external/cmsis_device_f4
+	url = https://github.com/STMicroelectronics/cmsis_device_f4
+[submodule "external/CMSIS_6"]
+	path = external/CMSIS_6
+	url = https://github.com/ARM-software/CMSIS_6

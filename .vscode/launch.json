@@ -1,0 +1,16 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug (OpenOCD, ST-LINK)",
+      "type": "cortex-debug",
+      "request": "launch",
+      "servertype": "openocd",
+      "cwd": "${workspaceFolder}",
+      "executable": "${workspaceFolder}/build/mini_bms.elf",
+      "configFiles": ["interface/stlink.cfg", "target/stm32f4x.cfg"],
+      "runToEntryPoint": "Reset_Handler",
+      "showDevDebugOutput": "none"
+    }
+  ]
+}
