@@ -10,11 +10,28 @@ void led_init(void)
 {
     /* TODO: enable the GPIOA clock, then make PA5 a push-pull output
      * (MODER bits for pin 5 = 01, OTYPER bit 5 = 0). */
+    RCC->AHB1ENR |= RCC_AHB1ENR_GPIOAEN;
+    (void)RCC->AHB1ENR;
+
+    GPIOA->MODER &= ~GPIO_MODER_MODER5;
+    GPIOA->MODER |= GPIO_MODER_MODER5_0;
+
+    GPIOA->OTYPER &= ~GPIO_OTYPER_OT5;
+
 }
 
 void led_toggle(void)
 {
     /* TODO: toggle PA5. Then try BSRR instead of ODR and note why BSRR is safer. */
+
+    if (GPIOA->ODR & GPIO_ODR_OD5)
+    {
+        GPIOA->BSRR = GPIO_BSRR_BR5;  
+    }
+    else
+    {
+        GPIOA->BSRR = GPIO_BSRR_BS5;
+    }
 }
 
 void button_init_exti(void)

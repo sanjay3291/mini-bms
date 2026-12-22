@@ -8,6 +8,9 @@ void systick_init_1ms(void)
     /* TODO: configure SysTick for a 1 ms interrupt using the processor clock:
      * LOAD, VAL and CTRL (CLKSOURCE, TICKINT, ENABLE). PM0214 describes SysTick.
      * Why is it (cycles - 1) in LOAD? */
+    SysTick->LOAD = (SystemCoreClock / 1000U) - 1U;
+    SysTick->VAL  = 0U;
+    SysTick->CTRL = (SysTick_CTRL_CLKSOURCE_Msk | SysTick_CTRL_TICKINT_Msk | SysTick_CTRL_ENABLE_Msk);
 }
 
 void SysTick_Handler(void)

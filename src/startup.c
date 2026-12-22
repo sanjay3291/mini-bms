@@ -63,7 +63,26 @@ void Reset_Handler(void)
      *         load address in flash (_sidata) to RAM (_sdata up to _edata).
      *         Use uint32_t pointers; the linker script aligns both ends to 4 bytes. */
 
+    uint32_t *src = &_sidata;
+    uint32_t *dst = &_sdata;
+
+    while(dst < &_edata)
+    {
+        *dst = *src;
+        dst++;
+        src++;
+    }
+
     /* TODO 2: zero the .bss section (_sbss up to _ebss). */
+
+    uint32_t *lbss = &_sbss; 
+
+    while(lbss < &_ebss)
+    {
+        *lbss = 0u;
+        lbss++;
+    }
+
 
     /* 3. Early system setup: FPU access, then clocks (see system_clock.c). */
     SystemInit();

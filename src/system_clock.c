@@ -11,6 +11,9 @@ void SystemInit(void)
      * fields in SCB->CPACR (PM0214, section on the coprocessor access control
      * register), then __DSB(); __ISB();.
      * Question for your log: what happens on the first float instruction if you skip this? */
+    SCB->CPACR |= (3UL << 20) | (3UL << 22);
+    __DSB();
+    __ISB();
 
     system_clock_init_100mhz();
 }
@@ -30,4 +33,30 @@ void system_clock_init_100mhz(void)
      *   5. Wait for PWR->CSR VOSRDY.
      *   6. Switch RCC->CFGR SW to the PLL and wait until SWS confirms it.
      * Then set SystemCoreClock = HCLK_HZ; */
+
+    RCC->APB1ENR |= RCC_APB1ENR_PWREN;    /* turn on PWR's clock */
+    (void)RCC->APB1ENR;                   /* read it back: gives the clock time to start */
+    PWR->CR |= (3UL << PWR_CR_VOS_Pos);   /* VOS = 0b11 = scale 1 */
+
+    FLASH->ACR = FLASH_ACR_LATENCY_3WS | FLASH_ACR_PRFTEN | FLASH_ACR_ICEN | FLASH_ACR_DCEN;
+    while ((FLASH->ACR & FLASH_ACR_LATENCY) != FLASH_ACR_LATENCY_3WS) { }
+
+    RCC->CFGR &= ~RCC_CFGR_PPRE1;
+    RCC->CFGR |= RCC_CFGR_PPRE1_DIV2;
+
+    RCC->PLLCFGR = (8UL   << RCC_PLLCFGR_PLLM_Pos)    /* divide by 8 */
+             | (100UL << RCC_PLLCFGR_PLLN_Pos)    /* multiply by 100 */
+             | (0UL   << RCC_PLLCFGR_PLLP_Pos)    /* code 0 means divide by 2 */
+             | (4UL   << RCC_PLLCFGR_PLLQ_Pos)    /* USB output, unused */
+             | RCC_PLLCFGR_PLLSRC_HSI;            /* input = HSI */
+    RCC->CR |= RCC_CR_PLLON;
+    while (!(RCC->CR & RCC_CR_PLLRDY)){}
+
+    while (!(PWR->CSR & PWR_CSR_VOSRDY)){}
+
+    RCC->CFGR &= ~RCC_CFGR_SW;
+    RCC->CFGR |= RCC_CFGR_SW_PLL;
+    while ((RCC->CFGR & RCC_CFGR_SWS) != RCC_CFGR_SWS_PLL){}
+
+    SystemCoreClock = HCLK_HZ;
 }

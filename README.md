@@ -14,9 +14,9 @@ git submodule add https://github.com/ARM-software/CMSIS_6 external/CMSIS_6
 ## Build, flash, debug
 
 ```
-cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/arm-none-eabi.cmake
-cmake --build build
-cmake --build build --target flash
+cmake --preset debug
+cmake --build --preset debug
+cmake --build --preset flash
 ```
 
 Debug in VS Code with the Cortex-Debug extension (F5); it stops at `Reset_Handler`.
