@@ -10,13 +10,26 @@ void uart_init(uint32_t baud)
      *     Check AF7 = USART2 in the datasheet's alternate function table.
      *  3. Baud rate: with OVER8 = 0, what goes in BRR for 115200 baud at PCLK1 = 50 MHz?
      *  4. Enable the transmitter, receiver and the USART itself in CR1. */
-    (void)baud;
+    RCC->AHB1ENR |= RCC_AHB1ENR_GPIOAEN;
+    RCC->APB1ENR |= RCC_APB1ENR_USART2EN;
+    (void)RCC->APB1ENR;
+
+    GPIOA->MODER &= ~(GPIO_MODER_MODER2 | GPIO_MODER_MODER3);
+    GPIOA->MODER |=  (GPIO_MODER_MODER2_1 | GPIO_MODER_MODER3_1);
+
+    GPIOA->AFR[0] &= ~(GPIO_AFRL_AFSEL2 | GPIO_AFRL_AFSEL3);
+    GPIOA->AFR[0] |=  (7UL << GPIO_AFRL_AFSEL2_Pos) | (7UL << GPIO_AFRL_AFSEL3_Pos);
+
+    USART2->BRR = (PCLK1_HZ + (baud / 2U)) / baud;
+
+    USART2->CR1 = USART_CR1_TE | USART_CR1_RE | USART_CR1_UE;
 }
 
 void uart_putc(char c)
 {
     /* TODO: wait until TXE says the data register is empty, then write c to DR. */
-    (void)c;
+    while ((USART2->SR & USART_SR_TXE) == 0U) { }
+    USART2->DR = (uint8_t)c;
 }
 
 void uart_write(const char *buf, size_t len)
