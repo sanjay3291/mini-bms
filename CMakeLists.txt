@@ -17,6 +17,14 @@ add_executable(mini_bms.elf
     src/fault.c
     src/syscalls.c
     src/main.c
+    src/critical.c
+    src/race_demo.c
+    src/ring_buffer.c
+    src/shell.c
+    src/timer.c
+    src/adc.c
+    src/spi.c
+    src/i2c.c
 )
 
 target_include_directories(mini_bms.elf PRIVATE

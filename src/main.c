@@ -4,6 +4,7 @@
 #include "gpio.h"
 #include "uart.h"
 #include "fault.h"
+#include "shell.h"
 
 int main(void)
 {
@@ -11,9 +12,12 @@ int main(void)
     led_init();
     button_init_exti();
     uart_init(115200);
+    uart_rx_init();
     fault_enable_traps();
 
     printf("mini-bms M0 up, SYSCLK = %lu Hz\n", (unsigned long)SystemCoreClock);
+
+    shell_init();
 
     uint32_t period_ms = 500U;
     uint32_t last = millis();
@@ -27,5 +31,6 @@ int main(void)
             last += period_ms;
             led_toggle();
         }
+        shell_poll();
     }
 }

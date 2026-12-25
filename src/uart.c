@@ -1,6 +1,11 @@
 #include "stm32f411xe.h"
 #include "uart.h"
 #include "board.h"
+#include "ring_buffer.h"
+
+static ring_buffer_t rb;
+static volatile uint32_t buffer_full_cnt = 0U;
+static volatile uint32_t uart_dr_overrun_cnt = 0U;
 
 void uart_init(uint32_t baud)
 {
@@ -56,4 +61,60 @@ void uart_put_hex32(uint32_t v)
     for (int shift = 28; shift >= 0; shift -= 4) {
         uart_putc(hex[(v >> shift) & 0xFU]);
     }
+}
+
+void uart_rx_init(void)
+{
+    rb_init(&rb);
+
+    USART2->CR1 |= USART_CR1_RXNEIE;
+
+    NVIC_SetPriority(USART2_IRQn, 2);
+    NVIC_EnableIRQ(USART2_IRQn);
+}
+
+void USART2_IRQHandler(void)
+{
+    uint32_t status = USART2->SR;
+    uint8_t byte = USART2->DR;
+
+    if ((status & USART_SR_ORE) != 0U)
+    {
+        uart_dr_overrun_cnt++;
+    }
+
+    if ((status & USART_SR_RXNE) != 0U)
+    {
+        bool put_success = rb_put(&rb, byte);
+
+        if (!put_success)
+        {
+            buffer_full_cnt++;
+        }
+    }
+}
+
+bool uart_getc(char *c)
+{
+    uint8_t byte;
+    bool get_success = rb_get(&rb, &byte);
+    if (get_success)
+    {
+        *c = byte;
+        return true;
+    }
+    else
+    {
+        return false;
+    }
+}
+
+uint32_t uart_rx_dropped(void)
+{
+    return buffer_full_cnt;
+}
+
+uint32_t uart_rx_overruns(void)
+{
+    return uart_dr_overrun_cnt;
 }

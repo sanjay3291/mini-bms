@@ -29,6 +29,8 @@ void SysTick_Handler(void)    __attribute__((weak, alias("Default_Handler")));
 /* Peripheral interrupt handlers used so far */
 void USART2_IRQHandler(void)   __attribute__((weak, alias("Default_Handler")));
 void EXTI15_10_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
+void TIM4_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
+void DMA2_Stream0_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
 
 #define NUM_IRQS  (SPI5_IRQn + 1)          /* 86 peripheral interrupts on the F411 */
 #define VEC(irq)  (16 + (irq))             /* peripheral IRQ n sits at table index 16 + n */
@@ -53,8 +55,10 @@ const vector_t vector_table[16 + NUM_IRQS] = {
     [13] = 0,                                      /* reserved */
     [14] = PendSV_Handler,
     [15] = SysTick_Handler,
-    [VEC(USART2_IRQn)]    = USART2_IRQHandler,
-    [VEC(EXTI15_10_IRQn)] = EXTI15_10_IRQHandler,
+    [VEC(USART2_IRQn)]       = USART2_IRQHandler,
+    [VEC(EXTI15_10_IRQn)]    = EXTI15_10_IRQHandler,
+    [VEC(TIM4_IRQn)]         = TIM4_IRQHandler,
+    [VEC(DMA2_Stream0_IRQn)] = DMA2_Stream0_IRQHandler,
 };
 
 void Reset_Handler(void)
